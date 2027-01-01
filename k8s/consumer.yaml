@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: consumer}
+spec:
+  replicas: 0  # KEDA starts consumers when there is lag
+  selector: {matchLabels: {app: consumer}}
+  template:
+    metadata: {labels: {app: consumer}}
+    spec:
+      nodeSelector: {lab: apps}
+      containers:
+        - name: consumer
+          image: kafka-keda-lab:local
+          imagePullPolicy: Never
+          args: [consume]
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: consumer}
+spec:
+  scaleTargetRef: {name: consumer}
+  minReplicaCount: 0
+  maxReplicaCount: 6  # one for each partition; more would sit idle
+  pollingInterval: 5
+  cooldownPeriod: 30
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: lab-kafka-bootstrap.kafka:9092
+        consumerGroup: order-workers
+        topic: orders
+        lagThreshold: "100"
+        offsetResetPolicy: earliest
