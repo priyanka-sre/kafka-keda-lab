@@ -1,6 +1,6 @@
 """Kafka side of the lab: produce, consume, verify, in-sync.
 
-Every message is "<run>:<number>", so verify can name exactly what is missing.
+Every message is "<run>:<number>", so verify can tell lost messages from repeated ones.
 """
 import argparse
 import json

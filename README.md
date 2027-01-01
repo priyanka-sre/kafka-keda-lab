@@ -15,20 +15,22 @@ flowchart LR
 
 ## Experiments
 
-Each run sends 6000 numbered messages. `verify` then reads both topics and looks for every number, so a lost message would be named as missing, not guessed from a total.
+Each run sends 6000 numbered messages. `verify` then reads both topics and looks for every number, so a repeat cannot hide a loss the way it could in a simple total.
+
+Results from two GitHub Actions runs:
 
 | Experiment | What happens | Lost | Processed more than once |
 |---|---|---|---|
-| `scaling` | a burst arrives while no consumer runs | 0 | 0 |
-| `consumer` | all 6 consumers are killed with SIGKILL while working | 0 | 55 |
-| `broker` | the node under one broker is killed while messages are being sent, and stays down | 0 | 119 |
+| `scaling` | a burst arrives while no consumer runs | 0 and 0 | 0 and 0 |
+| `consumer` | all 6 consumers are killed with SIGKILL while working | 0 and 0 | 55 and 19 |
+| `broker` | the node under one broker is killed while messages are being sent, and stays down | 0 and 0 | 119 and 0 |
 
-Timings from the same run:
+Timings from the same two runs:
 
-- **Scaling:** first consumer after 7s, all 6 after 32s, backlog of 6000 cleared after 90s, then back to 0.
-- **Broker:** the producer got every write confirmed, but the slowest took 11.1s. After the node came back, all replicas were in sync within 32s.
+- **Scaling:** first consumer after 6 to 7s, all 6 after 31 to 32s, backlog of 6000 cleared after about 90s, then back to 0.
+- **Broker:** the producer got every write confirmed, but the slowest took 9 to 11s. After the node came back, all replicas were in sync within 16 to 32s.
 
-These numbers are from one GitHub Actions run and will vary. Later runs are under the Actions tab.
+The number of repeats depends on where each consumer was when the failure hit. Later runs are under the Actions tab.
 
 ## What this shows
 
