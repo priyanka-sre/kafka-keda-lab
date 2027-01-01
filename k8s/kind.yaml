@@ -1,0 +1,15 @@
+# One node for the operators and clients, and one node for each Kafka broker,
+# so stopping a node takes down exactly one broker.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: lab
+nodes:
+  - role: control-plane
+  - role: worker
+    labels: {lab: apps}
+  - role: worker
+    labels: {lab: kafka}
+  - role: worker
+    labels: {lab: kafka}
+  - role: worker
+    labels: {lab: kafka}
